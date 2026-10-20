@@ -103,7 +103,7 @@ function ResultPlayback({
           {showExpenseChecklist
             ? <ExpenseBenchmarkResult variant={variant} />
             : <img className={styles.finalFrame} src={resultSrc} alt={resultAlt} />}
-          <span className={styles.resultLabel}>{variant === 'tuned' && <CheckCircleIcon />}{variant === 'tuned' ? 'Successful end state' : 'Failed end state'}</span>
+          <span className={`${styles.resultLabel} ${variant === 'tuned' ? styles.resultSuccess : styles.resultFailure}`}>{variant === 'tuned' && <CheckCircleIcon />}{variant === 'tuned' ? 'Successful end state' : 'Failed end state'}</span>
           <button type="button" className={styles.replayButton} onClick={replay}>Replay</button>
         </>
       ) : (
@@ -337,7 +337,7 @@ export default function ComputerUseDemo() {
           <article className={styles.baseModel}>
             <header><span>BASE MODEL</span><h4>Nemotron 3 Nano Omni</h4></header>
             <div className={styles.runMeta}>
-              <div className={`${styles.outcome} ${baseState === 'running' ? styles.outcomeRunning : ''}`}><i />{outcomeLabel(baseState, activeTask.baseOutcome)}</div>
+              <div className={`${styles.outcome} ${baseState === 'running' ? styles.outcomeRunning : baseState === 'finished' ? styles.resultFailure : ''}`}><i />{outcomeLabel(baseState, activeTask.baseOutcome)}</div>
             </div>
             {hasVisualTask && (
               <ResultPlayback
@@ -361,7 +361,7 @@ export default function ComputerUseDemo() {
           <article className={styles.tunedModel}>
             <header><span>POST-TRAINED NEMOTRON</span><h4>Holotron 4 Nano</h4></header>
             <div className={styles.runMeta}>
-              <div className={`${styles.outcome} ${tunedState === 'running' ? styles.outcomeRunning : ''}`}>{tunedState === 'finished' ? <CheckCircleIcon /> : <i />}{outcomeLabel(tunedState, activeTask.tunedOutcome)}</div>
+              <div className={`${styles.outcome} ${tunedState === 'running' ? styles.outcomeRunning : tunedState === 'finished' ? styles.resultSuccess : ''}`}>{tunedState === 'finished' ? <CheckCircleIcon /> : <i />}{outcomeLabel(tunedState, activeTask.tunedOutcome)}</div>
             </div>
             {hasVisualTask && (
               <ResultPlayback

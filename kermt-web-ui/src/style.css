@@ -12,10 +12,10 @@ main{height:100vh;max-width:1440px;margin:0 auto;padding:16px 32px;display:flex;
 .page-head{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
 h1{font-size:20px;line-height:28px;letter-spacing:-.3px}.page-head p{font-size:14px}
 
-.scene{display:grid;grid-template-columns:72px 1fr;gap:20px;align-items:center}
+.scene{display:grid;grid-template-columns:72px minmax(0,1fr);gap:20px;align-items:center}
 .speaker{display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;text-align:center}
 .scientist{width:56px;height:56px;color:#858585}.speaker .caption{font-size:11px;line-height:14px;color:#aaa}
-.bubble{position:relative;display:flex;align-items:center;gap:32px;padding:20px 24px;border:1px solid var(--nv-border);border-radius:16px;background:#141414}
+.bubble{position:relative;min-width:0;display:flex;align-items:center;gap:clamp(12px,2vw,32px);padding:20px 24px;border:1px solid var(--nv-border);border-radius:16px;background:#141414}
 .bubble::before{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;margin-top:-6px;background:#141414;border-left:1px solid var(--nv-border);border-bottom:1px solid var(--nv-border);transform:rotate(45deg)}
 .bubble-text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .theme{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--nv-green);background:rgba(118,185,0,.12);border-radius:10px;padding:3px 10px}
@@ -24,7 +24,7 @@ h1{font-size:20px;line-height:28px;letter-spacing:-.3px}.page-head p{font-size:1
 .term .tip{position:absolute;z-index:5;left:50%;top:calc(100% + 8px);width:300px;transform:translate(-50%,-4px);padding:10px 14px;border:1px solid var(--nv-border);border-radius:8px;background:#1e1e1e;box-shadow:0 8px 24px #000a;font-size:14px;line-height:21px;color:#ddd;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .term:hover .tip,.term:focus .tip{opacity:1;transform:translate(-50%,0)}
 .why{font-size:14px;line-height:22px;color:var(--nv-muted)}
-.molecule{flex:none;width:300px;height:190px;object-fit:contain;}
+.molecule{flex:0 1 300px;min-width:0;width:clamp(120px,24vw,300px);height:190px;object-fit:contain;}
 .scene-actions{margin-top:8px}
 .scene-actions button{padding:14px 20px;white-space:nowrap}
 .why.payoff{color:#f5f5f5;border-left:3px solid var(--nv-green);padding-left:12px}
@@ -98,5 +98,8 @@ main{position:relative}
 .molecule{transition:opacity .3s}.molecule.sending{opacity:.25}
 
 /* Short or narrow screens may scroll, but the two model answers always stay side by side. */
-@media(max-width:900px),(max-height:680px){main{height:auto;min-height:100vh;padding:16px}.scene{grid-template-columns:1fr}.bubble{flex-direction:column;align-items:stretch}.molecule{width:100%}.scene-actions{max-width:none}.ask{font-size:20px;line-height:28px}.scientist{display:none}.bubble::before{display:none}.transcript{flex:none;height:260px}}
+@media(max-width:900px),(max-height:680px){main{height:auto;min-height:100vh;padding:16px}.scene{gap:12px}.bubble{padding:14px 16px}.scene-actions{max-width:none}.ask{font-size:20px;line-height:28px}.transcript{flex:none;height:260px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Keep the speaker beside the bubble and the molecule beside the question in embedded views. */
+@media(max-width:600px){.scene{grid-template-columns:56px minmax(0,1fr);gap:10px}.scene .speaker{width:56px}.scene .scientist{width:44px;height:44px}.scene .speaker .caption{white-space:normal}.bubble{gap:10px;padding:12px}.ask{font-size:16px;line-height:23px}.molecule{flex-basis:110px;width:110px;height:140px}.scene-actions button{white-space:normal;padding:10px}}

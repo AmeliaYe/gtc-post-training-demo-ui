@@ -428,8 +428,8 @@
 
 /* 7. CTI map phase indicator. */
 .dream-theme .cti-phases { position: absolute; top: var(--dream-space-3); left: var(--dream-space-3); display: flex; align-items: center; gap: 10px; padding: 7px 12px; border: 1px solid var(--line); border-radius: var(--dream-radius-pill); background: color-mix(in srgb, var(--dream-navy) 88%, transparent); color: var(--muted); font-size: 12px; }
-.dream-theme .cti-phases span { transition: color .3s ease; }
-.dream-theme .cti-phases span.on { color: var(--accent); font-weight: 600; }
+.dream-theme .cti-phases button { transition: color .3s ease; }
+.dream-theme .cti-phases button.on { color: var(--accent); font-weight: 600; }
 .dream-theme .cti-phases i { position: relative; width: 70px; height: 3px; border-radius: 3px; background: var(--line-strong); overflow: hidden; }
 .dream-theme .cti-phases b { position: absolute; inset: 0 auto 0 0; background: var(--accent); transition: width .5s linear; }
 
@@ -588,7 +588,7 @@
 
 /* After training reads green on the map, matching the correct-answer color. */
 .dream-theme .cti-overlay .dream-phase.on { background: var(--correct); color: var(--dream-navy); }
-.dream-theme .cti-phases span.on.after { color: var(--correct); }
+.dream-theme .cti-phases button.on.after { color: var(--correct); }
 
 /* Header hierarchy: a small partner lockup as the eyebrow, the title as the hero, a quiet subtitle. */
 .dream-theme .dream-header { padding-top: 28px; padding-bottom: 26px; }
@@ -761,3 +761,17 @@
 .dream-theme .cti-map .cti-overlay { position: static; width: auto; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: var(--dream-space-6); padding: var(--dream-space-3) var(--dream-space-4); border-top: 1px solid var(--line); text-shadow: none; }
 .dream-theme .cti-map .cti-legend { position: static; width: fit-content; margin: 0 var(--dream-space-4) var(--dream-space-3) auto; }
 @media (max-width: 820px) { .dream-theme .cti-map .cti-overlay { grid-template-columns: 1fr; gap: var(--dream-space-3); } }
+
+.dream-theme .cti-phases button { appearance: none; border: 0; border-radius: 4px; padding: 4px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.dream-theme .cti-phases button:hover { color: var(--ink); }
+.dream-theme .cti-phases button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Presenter-controlled map stages sit above the map, always available for switching. */
+.dream-theme .cti-stage-controls { grid-column: 1 / -1; display: flex; align-items: stretch; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.dream-theme .cti-stage { display: flex; flex: 0 1 auto; flex-direction: row; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--dream-radius-md); background: var(--panel); color: var(--muted); text-align: left; cursor: pointer; }
+.dream-theme .cti-stage small { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.dream-theme .cti-stage strong { font-size: 14px; color: var(--ink); }
+.dream-theme .cti-stage.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); color: var(--accent); }
+.dream-theme .cti-stage.after.selected { border-color: var(--correct); background: color-mix(in srgb, var(--correct) 12%, var(--panel)); color: var(--correct); }
+.dream-theme .cti-stage:hover { border-color: var(--ink); }
+.dream-theme .cti-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

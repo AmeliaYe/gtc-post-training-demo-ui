@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { PauseIcon, PlayIcon } from '@heroicons/react/24/solid';
 import { COUNTRIES } from './worldMap';
 
 // Illustrative CTI map: the same threat-report feed analysed before and after training.
@@ -22,8 +21,8 @@ const PLAN = [
   { name: 'Campaign 03', group: 'Group C', severity: 'Critical', before: 0, sites: [['Ports', 'Energy grid'], ['Energy grid', 'Ports'], ['Telecom']] },
   { name: 'Campaign 04', group: 'Group B', severity: 'Medium', before: 0, sites: [['Oil & gas'], ['Oil & gas', 'Ports']] },
 ] as const;
-// Sample-data targets: each loop draws 9 countries from this pool of small, geopolitically low-profile
-// countries, so no pairing reads as a real incident. First loop: Portugal, Iceland, Ghana, Kenya, Uruguay,
+// Sample-data targets are drawn from this pool of small, geopolitically low-profile
+// countries, so no pairing reads as a real incident. The comparison uses: Portugal, Iceland, Ghana, Kenya, Uruguay,
 // Nepal, Laos, Papua New Guinea, Fiji; then Ireland, Luxembourg, Malta, Slovenia, Croatia, Switzerland,
 // Botswana, Namibia, Senegal, Cabo Verde, Mauritius, Zambia, Tanzania, Bhutan, Samoa, Vanuatu, Tonga,
 // Chile, Paraguay, Costa Rica, Belize, Suriname, Dominican Republic, Jamaica, Barbados, Bahamas.
@@ -36,8 +35,6 @@ const toCampaigns = (ids: string[]): Campaign[] => {
     return { ...c, targets, before: targets.slice(0, before), infra };
   });
 };
-// The first loop is fixed (matches the server render); later loops reshuffle.
-const pickCampaigns = () => toCampaigns([...TARGET_POOL].sort(() => Math.random() - .5));
 const CAMPAIGNS = toCampaigns(TARGET_POOL);
 // Offsets that spread a country's 1-3 infrastructure beacons around its centroid.
 const SPREAD: [number, number][] = [[0, 0], [10, -6], [-9, 7]];
@@ -53,23 +50,9 @@ const ISLANDS: { id: string; c: [number, number] }[] = [
 const CENTROID = Object.fromEntries([...COUNTRIES, ...ISLANDS].map((c) => [c.id, c.c]));
 // Crop of the world map: from Central America to Tonga, Iceland to Uruguay.
 const VIEW = { x: 240, y: 60, w: 720, h: 420 };
-// Threat-actor positions: each loop the three groups land at fully random spots on the visible map, kept
-// inside its edges (icon and label included), off the top overlays, apart from each other and off the targets.
-// The first loop uses fixed open-water spots so it matches the server render.
+// Fixed threat-actor positions keep the before/after comparison on the same reports.
 type Spot = readonly [number, number];
-const GROUPS = [...new Set(CAMPAIGNS.map((c) => c.group))];
 const FIRST_ACTORS: Record<string, Spot> = { 'Group A': [870, 260], 'Group B': [850, 350], 'Group C': [670, 410] };
-const pickActors = (campaigns: Campaign[]) => {
-  const avoid = campaigns.flatMap((c) => c.targets).map((id) => CENTROID[id]);
-  const spots: Spot[] = [];
-  for (let tries = 0; spots.length < GROUPS.length && tries < 2000; tries++) {
-    const p: Spot = [VIEW.x + 25 + Math.random() * (VIEW.w - 50), VIEW.y + 45 + Math.random() * (VIEW.h - 80)];
-    if (p[0] > 830 && p[1] < 170) continue; // watermark
-    if (spots.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 70) && avoid.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) > 30)) spots.push(p);
-  }
-  return spots.length < GROUPS.length ? FIRST_ACTORS : Object.fromEntries(GROUPS.map((g, i) => [g, spots[i]]));
-};
-
 // What each model links from the same reports, as a share of the full campaign picture
 // (every campaign, targeted country and infrastructure site in the sample data).
 type Linked = { campaigns: number; countries: number; infra: number };
@@ -82,43 +65,53 @@ const FULL: Linked = {
 const BEFORE_FOUND = CAMPAIGNS.filter((c) => c.before.length);
 const BEFORE_FINAL: Linked = { campaigns: BEFORE_FOUND.length, countries: new Set(BEFORE_FOUND.flatMap((c) => c.before)).size, infra: 0 };
 
-// Timeline in 500 ms ticks: before scan, before findings, after scan, after findings, hold, loop.
-const TICK = 500, AFTER_AT = 14, END = 49; // ~8 s hold on the final picture before the loop restarts
-const foundAt = (i: number, after: boolean) => (after ? AFTER_AT + 5 + i * 2 : 5 + i * 2);
+// Each manually selected stage scans, reveals links, then holds without advancing or looping.
+const TICK_MS = 500;
+const SCAN_TICKS = 5;
+const foundAt = (index: number) => SCAN_TICKS + index * 2;
 
+/** Presenter-controlled stages animate the same reports once per selection. */
 export default function CtiMap() {
   const reduce = useReducedMotion();
+  const [after, setAfter] = useState(false);
   const [tick, setTick] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [campaigns, setCampaigns] = useState(CAMPAIGNS);
-  const [actors, setActors] = useState(FIRST_ACTORS);
-  useEffect(() => {
-    if (reduce || paused) return;
-    const id = window.setInterval(() => setTick((t) => {
-      if (t < END) return t + 1;
-      const next = pickCampaigns(); // new random targets and attacker spots every loop
-      setCampaigns(next);
-      setActors(pickActors(next));
-      return 0;
-    }), TICK);
-    return () => window.clearInterval(id);
-  }, [reduce, paused]);
-  const t = reduce ? END : tick;
-  const after = t >= AFTER_AT;
+  const campaigns = CAMPAIGNS;
+  const actors = FIRST_ACTORS;
 
   // What the current model has surfaced so far.
   const pool = after ? campaigns : campaigns.filter((c) => c.before.length);
-  const found = pool.filter((_, i) => t >= foundAt(i, after)).map((c) => ({ ...c, hits: after ? c.targets : c.before }));
+  const end = foundAt(pool.length - 1) + 2;
+  const t = reduce ? end : tick;
+  const complete = t >= end;
+  const scanning = t < SCAN_TICKS;
+  useEffect(() => {
+    if (reduce || tick >= end) return;
+    const id = window.setTimeout(() => setTick((value) => Math.min(value + 1, end)), TICK_MS);
+    return () => window.clearTimeout(id);
+  }, [reduce, tick, end, after]);
+
+  const selectStage = (nextAfter: boolean) => {
+    setAfter(nextAfter);
+    setTick(0);
+  };
+  const found = pool.filter((_, index) => t >= foundAt(index)).map((c) => ({ ...c, hits: after ? c.targets : c.before }));
   const targeted = new Set(found.flatMap((c) => c.hits));
   const activeGroups = [...new Set(found.map((c) => c.group))];
   const infra = after ? found.flatMap((c) => (c.infra ?? []).flatMap((f) => f.sectors.map((sector, k) => ({ country: f.country, sector, k })))) : [];
-  const scanning = t < (after ? AFTER_AT + 5 : 5);
   const live: Linked = { campaigns: found.length, countries: targeted.size, infra: infra.length };
   const phase = after ? 'after' : 'before';
 
   return (
     <div className="cti">
-      <div className={`cti-map ${paused ? 'paused' : ''}`}>
+      <div className="cti-stage-controls" role="group" aria-label="Map presentation stage">
+        <button type="button" className={`cti-stage before ${after ? '' : 'selected'}`} aria-pressed={!after} onClick={() => selectStage(false)}>
+          <small>Stage 1</small><strong>Before training</strong>
+        </button>
+        <button type="button" className={`cti-stage after ${after ? 'selected' : ''}`} aria-pressed={after} onClick={() => selectStage(true)}>
+          <small>Stage 2</small><strong>After training</strong>
+        </button>
+      </div>
+      <div className={`cti-map ${complete || reduce ? 'paused' : ''}`}>
         <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} role="img" aria-label={`Illustrative CTI map. Dotted lines connect distinct anonymous attackers to relationships inferred from reports. Before training the model links ${CAMPAIGNS.filter((c) => c.before.length).length} campaigns; after training it links ${CAMPAIGNS.length} campaigns across ${new Set(CAMPAIGNS.flatMap((c) => c.targets)).size} countries.`}>
           {COUNTRIES.map((c) => <path key={c.id} d={c.d} className={`cti-country ${targeted.has(c.id) ? 'hit' : ''}`} />)}
           {ISLANDS.filter((c) => targeted.has(c.id)).map((c) => <circle key={c.id} cx={c.c[0]} cy={c.c[1]} r="3.5" className="cti-country hit" />)}
@@ -158,7 +151,8 @@ export default function CtiMap() {
             );
           })}
           {scanning && !reduce && (
-            <motion.rect key={`sweep-${phase}`} y={VIEW.y} width="90" height={VIEW.h} fill="url(#cti-sweep)" initial={{ x: VIEW.x - 90 }} animate={{ x: VIEW.x + VIEW.w }} transition={{ duration: 2.4, ease: 'linear' }} />
+            <motion.rect key={`sweep-${phase}`} y={VIEW.y} width="90" height={VIEW.h} fill="url(#cti-sweep)"
+              initial={{ x: VIEW.x - 90 }} animate={{ x: VIEW.x + VIEW.w }} transition={{ duration: 2.4, ease: 'linear' }} />
           )}
           <defs>
             <linearGradient id="cti-sweep" x1="0" x2="1">
@@ -179,19 +173,6 @@ export default function CtiMap() {
           </defs>
         </svg>
 
-        <div className="cti-actions">
-          <div className="cti-phases" aria-hidden="true">
-            <span className={after ? '' : 'on'}>Before training</span>
-            <i><b style={{ width: `${(t / END) * 100}%` }} /></i>
-            <span className={after ? 'on after' : ''}>After training</span>
-          </div>
-          {!reduce && (
-            <button className="cti-play" onClick={() => setPaused((p) => !p)} aria-label={paused ? 'Resume animation' : 'Pause animation'}>
-              {paused ? <PlayIcon /> : <PauseIcon />}{paused ? 'Resume' : 'Pause'}
-            </button>
-          )}
-        </div>
-
         <div className="cti-overlay">
           {([
             { key: 'before', phase: 'BEFORE TRAINING', model: 'Nemotron 3.5 Super', linked: after ? BEFORE_FINAL : live, active: !after },
@@ -203,10 +184,10 @@ export default function CtiMap() {
                 <strong>{row.linked ? `${Math.round(share(row.linked) * 100)}%` : '–'}</strong>
               </div>
               <i className="cti-compare-bar"><b style={{ width: `${row.linked ? share(row.linked) * 100 : 0}%` }} /></i>
-              <small>{row.linked ? `${row.linked.campaigns} campaigns · ${row.linked.countries} countries · ${row.linked.infra} infrastructure sites linked` : 'Next: the same reports after post-training'}</small>
+              <small>{row.linked ? `${row.linked.campaigns} campaigns · ${row.linked.countries} countries · ${row.linked.infra} infrastructure sites linked` : 'Select Stage 2 to see the post-trained findings'}</small>
             </div>
           ))}
-          <p className={`cti-result ${scanning ? '' : after ? 'ok' : 'bad'}`}>{scanning ? 'Analysing threat reports…' : after ? `Post-training links ${Math.round((share(live) / share(BEFORE_FINAL)) * 10) / 10}× more of the campaign picture` : 'Only partial links found'}</p>
+          <p className={`cti-result ${scanning ? '' : after ? 'ok' : 'bad'}`} role="status">{scanning ? 'Analysing threat reports…' : after ? `Post-training links ${Math.round((share(live) / share(BEFORE_FINAL)) * 10) / 10}× more of the campaign picture` : 'Only partial links found'}</p>
         </div>
 
         <span className="cti-watermark"><span>Illustrative</span><span>example</span><span>data</span></span>

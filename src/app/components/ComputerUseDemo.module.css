@@ -227,3 +227,9 @@
   .baseModel, .modelGrid .tunedModel { border-radius: 9px; }
   .arrow { display: none; }
 }
+
+/* Completed outcomes use the same success/failure colors as their final frames. */
+.resultLabel.resultFailure, .outcome.resultFailure { color: #ff888e; border-color: #ff888e66; background: #28171bee; }
+.resultLabel.resultSuccess, .outcome.resultSuccess { color: #a3e635; border-color: #a3e63566; background: #192315ee; }
+.resultLabel.resultSuccess svg, .outcome.resultSuccess svg { color: inherit; }
+.outcome.resultFailure i { background: #ff888e; }
