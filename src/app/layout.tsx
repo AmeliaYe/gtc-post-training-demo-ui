@@ -4,7 +4,7 @@ import AnalyticsTracker from './components/AnalyticsTracker';
 
 export const metadata: Metadata = {
   title: 'GTC Post-Training Demo UI',
-  description: 'Customize and run domain-specialized Nemotron models locally on NVIDIA DGX Station.',
+  description: 'Customize and run domain-specialized Nemotron models on NVIDIA ZGX Station.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,8 +1,8 @@
 # GTC Post-Training Demo UI
 
-An interactive demonstration of local Nemotron customization and inference on NVIDIA DGX Station.
+An interactive demonstration of Nemotron customization and inference on NVIDIA ZGX Station.
 
-The experience opens with five domain use cases—cybersecurity, healthcare simulation, multimodal biology, coding, and computer use. Selecting a use case expands it into a focused before-and-after comparison while the remaining demos move into a compact side rail.
+The experience opens with five domain use cases—computer use, healthcare simulation, multimodal biology, continual cyber defense, and national sovereign cyber defense. Selecting a use case expands it into a focused before-and-after comparison while the remaining demos move into a compact side rail.
 
 ## Live demo service boundary
 

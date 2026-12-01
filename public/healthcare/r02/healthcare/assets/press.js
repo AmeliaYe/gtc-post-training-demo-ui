@@ -5,7 +5,7 @@ const $$=selector=>[...document.querySelectorAll(selector)];
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const markdown=new Marked({gfm:false,renderer:{link:({text})=>esc(text),image:({text})=>esc(text)}});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const pages=['how-it-learns','before-after','results','get-started'];
+const pages=['how-it-learns','before-after','results'];
 let currentPage='how-it-learns';
 function navigate(id,replace=false){
   if(!pages.includes(id))id='how-it-learns';

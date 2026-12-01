@@ -13,7 +13,7 @@ hero.setAttribute('aria-label', 'A robot improves its lifting technique through 
 hero.innerHTML = `
   <div class="go-heading">
     <div>
-      <h1>Build domain-specialized AI on NVIDIA DGX Station—with full control over data and cost.</h1>
+      <h1>Build domain-specialized AI on NVIDIA ZGX Station—with full control over data and cost.</h1>
     </div>
     <button class="go-evidence" data-gym-action="evidence">Continue ${icon('arrow-right')}</button>
   </div>

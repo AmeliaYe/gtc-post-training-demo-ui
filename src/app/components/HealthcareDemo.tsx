@@ -43,7 +43,7 @@ export default function HealthcareDemo() {
         ref={frame}
         className="healthcare-frame"
         src="/healthcare/r02/healthcare/index.html?embed=1#how-it-learns"
-        title="Healthcare post-training: How It Learns, Before & After, Results, Getting Started"
+        title="Healthcare post-training: How It Learns, Before & After, Results"
         style={{ height }}
         allowFullScreen
       />

@@ -15,10 +15,9 @@ const SURFACE_LABELS: Record<string, string> = {
   bio: 'Multimodal Biology',
   cyber: 'Continual Cyber Defense',
   defense: 'National Sovereign Cyber Defense',
-  resources: 'Next steps',
 };
 
-const SURFACE_ORDER = ['landing', 'computer', 'health', 'bio', 'cyber', 'defense', 'gallery', 'resources'];
+const SURFACE_ORDER = ['landing', 'computer', 'health', 'bio', 'cyber', 'defense', 'gallery'];
 
 function formatDuration(seconds: number) {
   if (seconds < 60) return `${Math.round(seconds)}s`;

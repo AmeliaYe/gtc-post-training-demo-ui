@@ -3,7 +3,7 @@
 import posthog from 'posthog-js';
 
 type EventProperties = Record<string, boolean | number | string | null | undefined>;
-export type AnalyticsSurface = 'landing' | 'gallery' | 'resources' | 'computer' | 'health' | 'bio' | 'cyber' | 'defense';
+export type AnalyticsSurface = 'landing' | 'gallery' | 'computer' | 'health' | 'bio' | 'cyber' | 'defense';
 
 let initialized = false;
 let ready = false;

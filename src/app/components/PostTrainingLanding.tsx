@@ -38,7 +38,7 @@ export default function PostTrainingLanding({ onContinue }: { onContinue: () => 
     <div className={styles.page}>
       <header className={styles.hero}>
         <div>
-          <span className={styles.eyebrow}>POST-TRAINING ON DGX STATION</span>
+          <span className={styles.eyebrow}>POST-TRAINING ON ZGX STATION</span>
           <h1>Practice. Get feedback. Improve.</h1>
         </div>
         <button type="button" className={styles.continueButton} onClick={onContinue}>
@@ -51,7 +51,6 @@ export default function PostTrainingLanding({ onContinue }: { onContinue: () => 
           <div>
             <span id="workflow-title">HOW POST-TRAINING WORKS</span>
           </div>
-          <span className={styles.localPill}><i /> Runs locally</span>
         </div>
 
         <div className={styles.flow}>

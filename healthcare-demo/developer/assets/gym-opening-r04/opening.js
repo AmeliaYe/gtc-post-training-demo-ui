@@ -7,7 +7,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const hero=document.createElement('section');hero.className='gym-opening r02 r03';hero.id='practice-gym';hero.setAttribute('aria-label','Practice and feedback: a gym analogy');
 hero.innerHTML=`
   <div class="go-heading"><div><p>Nemotron / Post-training</p><h1>AI agents are entering clinical workflows.</h1><p class="go-premise">Before they meet patients, they need practice and feedback.</p></div></div>
-  <div class="ef-stack" aria-label="NVIDIA post-training components"><div><strong>Nemotron</strong><span>The open model</span></div><div><strong>NeMo Gym</strong><span>Practice + feedback</span></div><div><strong>NeMo RL</strong><span>Learn from feedback</span></div><div><strong>DGX Station</strong><span>Post-training platform</span></div></div>
+  <div class="ef-stack" aria-label="NVIDIA post-training components"><div><strong>Nemotron</strong><span>The open model</span></div><div><strong>NeMo Gym</strong><span>Practice + feedback</span></div><div><strong>NeMo RL</strong><span>Learn from feedback</span></div><div><strong>ZGX Station</strong><span>Post-training platform</span></div></div>
   <div class="go-stage">
     <img class="go-backdrop" src="assets/gym-opening-r02/training-room.png" alt="Two coaches with clipboards observe an ordinary fitness gym" fetchpriority="high">
     <div class="go-form-cue" data-quality="developing"><span>Same exercise. Same weights.</span><strong data-gym="cue">Getting the weight up.</strong></div>
